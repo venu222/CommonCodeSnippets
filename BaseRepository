@@ -1,0 +1,98 @@
+using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
+
+namespace FeastlyAPI.Data.Repositories
+{
+    public class BaseRepository<T> where T : class
+    {
+        private readonly DbContext _context;
+
+        public BaseRepository(DbContext context)
+        {
+            _context = context;
+        }
+
+        public virtual async Task<T> AddAsync(T entity)
+        {
+            try 
+            {
+                await _context.Set<T>().AddAsync(entity); 
+                await _context.SaveChangesAsync(); 
+                return entity;
+            }
+            catch (Exception)
+            { 
+                //// Log in future
+                throw;
+            } 
+        }
+        
+        public virtual async Task<T?> FindAsync(Expression<Func<T, bool>> predicate)
+        {
+            try
+            {
+                return await _context.Set<T>().FirstOrDefaultAsync(predicate);
+            }
+            catch (Exception)
+            {
+                //// Log in future 
+                throw;
+            }
+        }
+        
+        public virtual async Task<IEnumerable<T>> GetAllAsync() 
+        {
+            try
+            {
+                return await _context.Set<T>().ToListAsync();
+            }
+            catch (Exception)
+            {
+                //// Log in future 
+                throw;
+            }
+        }
+
+
+        public virtual async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
+        { 
+            try 
+            { 
+                return await _context.Set<T>().Where(predicate).ToListAsync();
+            } 
+            catch (Exception) 
+            { 
+                //// Log in future
+                throw;
+            }
+        }
+
+        public virtual async Task<T?> GetByIdAsync(string id) 
+        {
+            try
+            {
+                return await _context.Set<T>().FindAsync(id);
+            }
+            catch (Exception) 
+            { 
+                //// Log in future 
+                throw;
+            } 
+        } 
+        public virtual async Task<T> UpdateAsync(T entity) 
+        {
+            try
+            { 
+                _context.Set<T>().Update(entity); 
+                await _context.SaveChangesAsync(); 
+                return entity; 
+            }
+            catch (Exception)
+            { 
+                //// Log in future 
+                throw;
+            }
+        }
+    }
+}
+
